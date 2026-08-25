@@ -10,6 +10,7 @@
             display: flex; align-items: center; justify-content: center;
             margin: 10px; overflow: hidden; }
     .reel img { width: 120px; }
+    .emoji { font-size: 120px; line-height: 1; } 
     #result { margin-top: 20px; font-weight: bold; }
     #gifArea { margin-top: 30px; }
     .button-row { margin: 10px; }
@@ -34,21 +35,40 @@
     <button onclick="stopReel(2)">Stop 3</button>
   </div>
 
+  <div class="button-row">
+    <button onclick="resetGame()">Reset</button>
+  </div>
+
+
   <div id="result"></div>
 
   <audio id="winSound" src="win.mp3"></audio>
+  <audio id="spinSound" src="spin.mp3"></audio>
 
   <div id="gifArea">
-    <img src="テトリス.gif" alt="slot animation" width="300">
+    <a href="https://www.youtube.com/watch?v=gSX94oEjGdk" target="_blank">
+      <img src="テトリス.gif" alt="slot animation" width="300">
+    </a>
+    <p>
+    <a href="https://www.youtube.com/watch?v=gSX94oEjGdk" target="_blank">
+      https://www.youtube.com/watch?v=gSX94oEjGdk
+    </a>
+  </p>
   </div>
 
   <script>
     const symbols = [
-      { img: "甘狼このみ.jpg", payout: 2000, weight: 10 },
-      { img: "虹深°ぬふ.jpg", payout: 1000, weight: 10 },
-      { img: "ゆらぎゆら.jpg", payout: 5000, weight: 10 },
-      { img: "音ノ乃のの.jpg", payout: 20000, weight: 20 },
-      { img: "音ノ瀬らこ.jpg", payout: 50000, weight: 30 }
+      // { img: "甘狼このみ.jpg", payout: 2000, weight: 10 },
+      // { img: "虹深°ぬふ.jpg", payout: 1000, weight: 10 },
+      // { img: "ゆらぎゆら.jpg", payout: 5000, weight: 10 },
+      // { img: "音ノ乃のの.jpg", payout: 20000, weight: 20 },
+      // { img: "音ノ瀬らこ.jpg", payout: 50000, weight: 30 }
+      { emoji: "🐺", payout: 2000, weight: 10 },
+      { emoji: "🪼", payout: 1000, weight: 10 },
+      { emoji: "🐙", payout: 5000, weight: 10 },
+      { emoji: "☁️", payout: 20000, weight: 10 },
+      { emoji: "⚽", payout: 100000, weight: 5 },
+      { emoji: "🦦", payout: 50000, weight: 30 }
     ];
 
     function getRandomSymbol() {
@@ -76,6 +96,10 @@
       balance -= bet;
       document.getElementById("balance").textContent = balance;
 
+      const spinSound = document.getElementById("spinSound");
+      spinSound.currentTime = 0;
+      spinSound.play();
+
       spinning = true;
       stopped = [false,false,false];
       results = [null,null,null];
@@ -83,7 +107,8 @@
       intervals = ["reel1","reel2","reel3"].map((id,idx)=>{
         return setInterval(()=>{
           let rand = getRandomSymbol();
-          document.getElementById(id).innerHTML = `<img src="${rand.img}">`;
+          // document.getElementById(id).innerHTML = `<img src="${rand.img}">`;
+          document.getElementById(id).innerHTML = `<span class="emoji">${rand.emoji}</span>`;
         },100);
       });
       document.getElementById("result").textContent = "ぐるぐる～";
@@ -93,13 +118,15 @@
       if (!spinning || stopped[index]) return;
       clearInterval(intervals[index]);
       let rand = getRandomSymbol();
-      document.getElementById("reel"+(index+1)).innerHTML = `<img src="${rand.img}">`;
+      // document.getElementById("reel"+(index+1)).innerHTML = `<img src="${rand.img}">`;
+      document.getElementById("reel"+(index+1)).innerHTML = `<span class="emoji">${rand.emoji}</span>`;
       results[index] = rand;
       stopped[index] = true;
 
       if (stopped.every(s=>s)) {
         spinning = false;
-        if (results[0].img === results[1].img && results[1].img === results[2].img) {
+        // if (results[0].img === results[1].img && results[1].img === results[2].img) {
+        if (results[0].emoji === results[1].emoji && results[1].emoji === results[2].emoji) {
           balance += results[0].payout;
           document.getElementById("result").textContent = `ドパドパ！！！ +${results[0].payout} ミリコイン`;
           document.getElementById("winSound").play();
@@ -108,6 +135,18 @@
         }
         document.getElementById("balance").textContent = balance;
       }
+
+      if (stopped.every(s=>s)) {
+        spinning = false;
+        const spinSound = document.getElementById("spinSound");
+        spinSound.pause();
+        spinSound.currentTime = 0;
+      }
+    }
+
+    function resetGame() {
+      balance = 10000;
+      document.getElementById("balance").textContent = balance;
     }
   </script>
 </body>
