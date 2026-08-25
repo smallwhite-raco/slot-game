@@ -4,41 +4,76 @@
   <meta charset="UTF-8">
   <title>ドパドパスロット！</title>
   <style>
-    body { font-family: sans-serif; text-align: center; }
+    body { font-family: sans-serif; text-align: center; position: relative; }
     .slot { display: flex; justify-content: center; margin: 20px; }
-    .reel { width: 150px; height: 150px; border: 2px solid #333;
-            display: flex; align-items: center; justify-content: center;
-            margin: 10px; overflow: hidden; }
-    .reel img { width: 120px; }
-    .emoji { font-size: 120px; line-height: 1; } 
+    .reel {
+      overflow: hidden;
+      height: 240px;
+      width: 120px;
+      border: 2px solid #333;
+      margin: 5px;
+    }
+    .reel-inner {
+      display: flex;
+      flex-direction: column;
+    }
+    .cell {
+      font-size: 60px;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    @keyframes spin {
+      from { transform: translateY(0); }
+      to   { transform: translateY(-1600px); }
+    }
+    .spinning {
+      animation: spin 1s linear infinite;
+    }
     #result { margin-top: 20px; font-weight: bold; }
-    #gifArea { margin-top: 30px; }
     .button-row { margin: 10px; }
+    #gifArea {
+      position: absolute;
+      top: 80px;
+      right: 180px;
+      width: 150px;
+      text-align: center;
+    }
+    #gifArea img { width: 100%; }
+    #gifArea p { font-size: 12px; margin: 5px 0 0; }
+    #gifAreaLeft {
+      position: absolute;
+      top: 80px;
+      left: 180px;
+      width: 150px;
+      text-align: center;
+    }
+    #gifAreaLeft img { width: 100%; }
+    #gifAreaLeft p { font-size: 12px; margin: 5px 0 0; }
   </style>
 </head>
 <body>
   <h1>🎰 ドパドパスロット！</h1>
   <p>ミリコイン: <span id="balance">10000</span></p>
+
   <div class="slot">
-    <div class="reel" id="reel1">?</div>
-    <div class="reel" id="reel2">?</div>
-    <div class="reel" id="reel3">?</div>
+    <div class="reel" id="reel1"><div class="reel-inner"></div></div>
+    <div class="reel" id="reel2"><div class="reel-inner"></div></div>
+    <div class="reel" id="reel3"><div class="reel-inner"></div></div>
   </div>
 
   <div class="button-row">
     <button onclick="spin()">Spin (1000ミリコイン)</button>
   </div>
-
   <div class="button-row">
     <button onclick="stopReel(0)">Stop 1</button>
     <button onclick="stopReel(1)">Stop 2</button>
     <button onclick="stopReel(2)">Stop 3</button>
   </div>
-
   <div class="button-row">
     <button onclick="resetGame()">Reset</button>
   </div>
-
 
   <div id="result"></div>
 
@@ -47,22 +82,19 @@
 
   <div id="gifArea">
     <a href="https://www.youtube.com/watch?v=gSX94oEjGdk" target="_blank">
-      <img src="テトリス.gif" alt="slot animation" width="300">
+      <img src="テトリス.gif" alt="slot animation">
     </a>
-    <p>
-    <a href="https://www.youtube.com/watch?v=gSX94oEjGdk" target="_blank">
-      https://www.youtube.com/watch?v=gSX94oEjGdk
-    </a>
-  </p>
   </div>
+
+  <div id="gifAreaLeft">
+  <a href="https://www.youtube.com/watch?v=gSX94oEjGdk" target="_blank">
+    <img src="テトリス.gif" alt="slot animation">
+  </a>
+</div>
+
 
   <script>
     const symbols = [
-      // { img: "甘狼このみ.jpg", payout: 2000, weight: 10 },
-      // { img: "虹深°ぬふ.jpg", payout: 1000, weight: 10 },
-      // { img: "ゆらぎゆら.jpg", payout: 5000, weight: 10 },
-      // { img: "音ノ乃のの.jpg", payout: 20000, weight: 20 },
-      // { img: "音ノ瀬らこ.jpg", payout: 50000, weight: 30 }
       { emoji: "🐺", payout: 2000, weight: 10 },
       { emoji: "🪼", payout: 1000, weight: 10 },
       { emoji: "🐙", payout: 5000, weight: 10 },
@@ -83,9 +115,8 @@
     let balance = 10000;
     const bet = 1000;
     let spinning = false;
-    let intervals = [];
-    let results = [null,null,null];
     let stopped = [false,false,false];
+    let results = [[],[],[]];
 
     function spin() {
       if (spinning) return;
@@ -96,52 +127,66 @@
       balance -= bet;
       document.getElementById("balance").textContent = balance;
 
-      const spinSound = document.getElementById("spinSound");
       spinSound.currentTime = 0;
       spinSound.play();
 
       spinning = true;
       stopped = [false,false,false];
-      results = [null,null,null];
+      results = [[],[],[]];
 
-      intervals = ["reel1","reel2","reel3"].map((id,idx)=>{
-        return setInterval(()=>{
+      for (let i=1; i<=3; i++) {
+        let reelInner = document.querySelector(`#reel${i} .reel-inner`);
+        reelInner.innerHTML = "";
+        for (let j=0; j<20; j++) {
           let rand = getRandomSymbol();
-          // document.getElementById(id).innerHTML = `<img src="${rand.img}">`;
-          document.getElementById(id).innerHTML = `<span class="emoji">${rand.emoji}</span>`;
-        },100);
-      });
+          reelInner.innerHTML += `<div class="cell">${rand.emoji}</div>`;
+        }
+        reelInner.classList.remove("spinning");
+        void reelInner.offsetWidth;
+        reelInner.classList.add("spinning");
+      }
       document.getElementById("result").textContent = "ぐるぐる～";
     }
 
     function stopReel(index) {
       if (!spinning || stopped[index]) return;
-      clearInterval(intervals[index]);
-      let rand = getRandomSymbol();
-      // document.getElementById("reel"+(index+1)).innerHTML = `<img src="${rand.img}">`;
-      document.getElementById("reel"+(index+1)).innerHTML = `<span class="emoji">${rand.emoji}</span>`;
-      results[index] = rand;
+      let reelInner = document.querySelector(`#reel${index+1} .reel-inner`);
+      reelInner.classList.remove("spinning");
+      let cells = reelInner.querySelectorAll(".cell");
+      if (cells.length >= 3) {
+        let final = Array.from(cells).slice(-3);
+        results[index] = final.map(c=>c.textContent);
+        reelInner.innerHTML = "";
+        final.forEach(c=>reelInner.appendChild(c));
+      }
       stopped[index] = true;
 
       if (stopped.every(s=>s)) {
         spinning = false;
-        // if (results[0].img === results[1].img && results[1].img === results[2].img) {
-        if (results[0].emoji === results[1].emoji && results[1].emoji === results[2].emoji) {
-          balance += results[0].payout;
-          document.getElementById("result").textContent = `ドパドパ！！！ +${results[0].payout} ミリコイン`;
-          document.getElementById("winSound").play();
-        } else {
-          document.getElementById("result").textContent = "もう一回～";
-        }
-        document.getElementById("balance").textContent = balance;
-      }
-
-      if (stopped.every(s=>s)) {
-        spinning = false;
-        const spinSound = document.getElementById("spinSound");
         spinSound.pause();
         spinSound.currentTime = 0;
+        checkWin();
       }
+    }
+
+    function checkWin() {
+      let payout = 0;
+      if (results[0][0] === results[1][0] && results[1][0] === results[2][0]) {
+        payout = symbols.find(s=>s.emoji===results[0][0]).payout;
+      } else if (results[0][1] === results[1][1] && results[1][1] === results[2][1]) {
+        payout = symbols.find(s=>s.emoji===results[0][1]).payout;
+      } else if (results[0][2] === results[1][2] && results[1][2] === results[2][2]) {
+        payout = symbols.find(s=>s.emoji===results[0][2]).payout;
+      }
+
+      if (payout > 0) {
+        balance += payout;
+        document.getElementById("result").textContent = `ドパドパ！！！ +${payout} ミリコイン`;
+        document.getElementById("winSound").play();
+      } else {
+        document.getElementById("result").textContent = "もう一回～";
+      }
+      document.getElementById("balance").textContent = balance;
     }
 
     function resetGame() {
