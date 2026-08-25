@@ -18,11 +18,15 @@
       flex-direction: column;
     }
     .cell {
-      font-size: 60px;
       height: 80px;
       display: flex;
       align-items: center;
       justify-content: center;
+    }
+    .cell img {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
     }
     @keyframes spin {
       from { transform: translateY(0); }
@@ -33,7 +37,7 @@
     }
     #result { margin-top: 20px; font-weight: bold; }
     .button-row { margin: 10px; }
-    #gifArea {
+    /* #gifArea {
       position: absolute;
       top: 80px;
       right: 180px;
@@ -50,12 +54,12 @@
       text-align: center;
     }
     #gifAreaLeft img { width: 100%; }
-    #gifAreaLeft p { font-size: 12px; margin: 5px 0 0; }
+    #gifAreaLeft p { font-size: 12px; margin: 5px 0 0; } */
   </style>
 </head>
 <body>
   <h1>🎰 ドパドパスロット！</h1>
-  <p>ミリコイン: <span id="balance">10000</span></p>
+  <p>ミリコイン: <span id="balance">20000</span></p>
 
   <div class="slot">
     <div class="reel" id="reel1"><div class="reel-inner"></div></div>
@@ -64,7 +68,7 @@
   </div>
 
   <div class="button-row">
-    <button onclick="spin()">Spin (1000ミリコイン)</button>
+    <button onclick="spin()">Spin (3000ミリコイン)</button>
   </div>
   <div class="button-row">
     <button onclick="stopReel(0)">Stop 1</button>
@@ -80,27 +84,25 @@
   <audio id="winSound" src="win.mp3"></audio>
   <audio id="spinSound" src="spin.mp3"></audio>
 
-  <div id="gifArea">
+  <!-- <div id="gifArea">
     <a href="https://www.youtube.com/watch?v=gSX94oEjGdk" target="_blank">
       <img src="テトリス.gif" alt="slot animation">
     </a>
   </div>
 
   <div id="gifAreaLeft">
-  <a href="https://www.youtube.com/watch?v=gSX94oEjGdk" target="_blank">
-    <img src="テトリス.gif" alt="slot animation">
-  </a>
-</div>
-
+    <a href="https://www.youtube.com/watch?v=gSX94oEjGdk" target="_blank">
+      <img src="テトリス.gif" alt="slot animation">
+    </a>
+  </div> -->
 
   <script>
     const symbols = [
-      { emoji: "🐺", payout: 2000, weight: 10 },
-      { emoji: "🪼", payout: 1000, weight: 10 },
-      { emoji: "🐙", payout: 5000, weight: 10 },
-      { emoji: "☁️", payout: 20000, weight: 10 },
-      { emoji: "⚽", payout: 100000, weight: 5 },
-      { emoji: "🦦", payout: 50000, weight: 30 }
+      { img: "kono.png", payout: 20000, weight: 30 },
+      { img: "nono.png", payout: 10000, weight: 30 },
+      { img: "nuhu.png", payout: 50000, weight: 20 },
+      { img: "raco.png", payout: 200000, weight: 18 },
+      { img: "milpr.png", payout: 1000000, weight: 1 }
     ];
 
     function getRandomSymbol() {
@@ -112,8 +114,24 @@
       }
     }
 
-    let balance = 10000;
-    const bet = 1000;
+    function formatBalance(value) {
+      let man = Math.floor(value / 10000);
+      let rest = value % 10000;
+      let restStr = rest.toString().padStart(4, "0");
+      if (man > 0) {
+        let restStr = rest.toString().padStart(4, "0").replace(/0+$/, "");
+        if (restStr === "") {
+          return `${man}万ミリコイン`;
+        } else {
+          return `${man}万${restStr}ミリコイン`;
+        }
+      } else {
+        return `${rest}ミリコイン`;
+      }
+    }
+
+    let balance = 20000;
+    const bet = 3000;
     let spinning = false;
     let stopped = [false,false,false];
     let results = [[],[],[]];
@@ -125,7 +143,7 @@
         return;
       }
       balance -= bet;
-      document.getElementById("balance").textContent = balance;
+      document.getElementById("balance").textContent = formatBalance(balance);
 
       spinSound.currentTime = 0;
       spinSound.play();
@@ -139,7 +157,7 @@
         reelInner.innerHTML = "";
         for (let j=0; j<20; j++) {
           let rand = getRandomSymbol();
-          reelInner.innerHTML += `<div class="cell">${rand.emoji}</div>`;
+          reelInner.innerHTML += `<div class="cell"><img src="${rand.img}" data-payout="${rand.payout}"></div>`;
         }
         reelInner.classList.remove("spinning");
         void reelInner.offsetWidth;
@@ -152,12 +170,17 @@
       if (!spinning || stopped[index]) return;
       let reelInner = document.querySelector(`#reel${index+1} .reel-inner`);
       reelInner.classList.remove("spinning");
-      let cells = reelInner.querySelectorAll(".cell");
+      let cells = reelInner.querySelectorAll(".cell img");
       if (cells.length >= 3) {
         let final = Array.from(cells).slice(-3);
-        results[index] = final.map(c=>c.textContent);
+        results[index] = final.map(c=>c.getAttribute("src"));
         reelInner.innerHTML = "";
-        final.forEach(c=>reelInner.appendChild(c));
+        final.forEach(c=>{
+          let wrapper = document.createElement("div");
+          wrapper.className = "cell";
+          wrapper.appendChild(c.cloneNode());
+          reelInner.appendChild(wrapper);
+        });
       }
       stopped[index] = true;
 
@@ -172,27 +195,30 @@
     function checkWin() {
       let payout = 0;
       if (results[0][0] === results[1][0] && results[1][0] === results[2][0]) {
-        payout = symbols.find(s=>s.emoji===results[0][0]).payout;
+        payout = symbols.find(s=>s.img===results[0][0]).payout;
       } else if (results[0][1] === results[1][1] && results[1][1] === results[2][1]) {
-        payout = symbols.find(s=>s.emoji===results[0][1]).payout;
+        payout = symbols.find(s=>s.img===results[0][1]).payout;
       } else if (results[0][2] === results[1][2] && results[1][2] === results[2][2]) {
-        payout = symbols.find(s=>s.emoji===results[0][2]).payout;
+        payout = symbols.find(s=>s.img===results[0][2]).payout;
       }
 
       if (payout > 0) {
         balance += payout;
-        document.getElementById("result").textContent = `ドパドパ！！！ +${payout} ミリコイン`;
+        document.getElementById("result").textContent = `ドパドパ！！！ +${formatBalance(payout)}`;
         document.getElementById("winSound").play();
       } else {
         document.getElementById("result").textContent = "もう一回～";
       }
-      document.getElementById("balance").textContent = balance;
+      document.getElementById("balance").textContent = formatBalance(balance);
     }
 
+
     function resetGame() {
-      balance = 10000;
-      document.getElementById("balance").textContent = balance;
+      balance = 20000;
+      document.getElementById("balance").textContent = formatBalance(balance);
     }
+
+    document.getElementById("balance").textContent = formatBalance(balance);
   </script>
 </body>
 </html>
