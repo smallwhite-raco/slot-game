@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ドパドパスロット！</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; }
+    .slot { display: flex; justify-content: center; margin: 20px; }
+    .reel { width: 150px; height: 150px; border: 2px solid #333;
+            display: flex; align-items: center; justify-content: center;
+            margin: 10px; overflow: hidden; }
+    .reel img { width: 120px; }
+    #result { margin-top: 20px; font-weight: bold; }
+    #gifArea { margin-top: 30px; }
+    .button-row { margin: 10px; }
+  </style>
+</head>
+<body>
+  <h1>🎰 ドパドパスロット！</h1>
+  <p>ミリコイン: <span id="balance">10000</span></p>
+  <div class="slot">
+    <div class="reel" id="reel1">?</div>
+    <div class="reel" id="reel2">?</div>
+    <div class="reel" id="reel3">?</div>
+  </div>
+
+  <div class="button-row">
+    <button onclick="spin()">Spin (1000ミリコイン)</button>
+  </div>
+
+  <div class="button-row">
+    <button onclick="stopReel(0)">Stop 1</button>
+    <button onclick="stopReel(1)">Stop 2</button>
+    <button onclick="stopReel(2)">Stop 3</button>
+  </div>
+
+  <div id="result"></div>
+
+  <audio id="winSound" src="win.mp3"></audio>
+
+  <div id="gifArea">
+    <img src="テトリス.gif" alt="slot animation" width="300">
+  </div>
+
+  <script>
+    const symbols = [
+      { img: "甘狼このみ.jpg", payout: 2000, weight: 10 },
+      { img: "虹深°ぬふ.jpg", payout: 1000, weight: 10 },
+      { img: "ゆらぎゆら.jpg", payout: 5000, weight: 10 },
+      { img: "音ノ乃のの.jpg", payout: 20000, weight: 20 },
+      { img: "音ノ瀬らこ.jpg", payout: 50000, weight: 30 }
+    ];
+
+    function getRandomSymbol() {
+      let total = symbols.reduce((sum,s)=>sum+s.weight,0);
+      let rand = Math.random() * total;
+      for (let s of symbols) {
+        if (rand < s.weight) return s;
+        rand -= s.weight;
+      }
+    }
+
+    let balance = 10000;
+    const bet = 1000;
+    let spinning = false;
+    let intervals = [];
+    let results = [null,null,null];
+    let stopped = [false,false,false];
+
+    function spin() {
+      if (spinning) return;
+      if (balance < bet) {
+        document.getElementById("result").textContent = "ミリコインが足りない！";
+        return;
+      }
+      balance -= bet;
+      document.getElementById("balance").textContent = balance;
+
+      spinning = true;
+      stopped = [false,false,false];
+      results = [null,null,null];
+
+      intervals = ["reel1","reel2","reel3"].map((id,idx)=>{
+        return setInterval(()=>{
+          let rand = getRandomSymbol();
+          document.getElementById(id).innerHTML = `<img src="${rand.img}">`;
+        },100);
+      });
+      document.getElementById("result").textContent = "ぐるぐる～";
+    }
+
+    function stopReel(index) {
+      if (!spinning || stopped[index]) return;
+      clearInterval(intervals[index]);
+      let rand = getRandomSymbol();
+      document.getElementById("reel"+(index+1)).innerHTML = `<img src="${rand.img}">`;
+      results[index] = rand;
+      stopped[index] = true;
+
+      if (stopped.every(s=>s)) {
+        spinning = false;
+        if (results[0].img === results[1].img && results[1].img === results[2].img) {
+          balance += results[0].payout;
+          document.getElementById("result").textContent = `ドパドパ！！！ +${results[0].payout} ミリコイン`;
+          document.getElementById("winSound").play();
+        } else {
+          document.getElementById("result").textContent = "もう一回～";
+        }
+        document.getElementById("balance").textContent = balance;
+      }
+    }
+  </script>
+</body>
+</html>
