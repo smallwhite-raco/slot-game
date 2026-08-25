@@ -98,9 +98,9 @@
 
   <script>
     const symbols = [
-      { img: "kono.png", payout: 20000, weight: 30 },
-      { img: "nono.png", payout: 10000, weight: 30 },
-      { img: "nuhu.png", payout: 50000, weight: 20 },
+      { img: "kono.png", payout: 30000, weight: 30 },
+      { img: "nono.png", payout: 50000, weight: 30 },
+      { img: "nuhu.png", payout: 100000, weight: 20 },
       { img: "raco.png", payout: 200000, weight: 18 },
       { img: "milpr.png", payout: 1000000, weight: 1 }
     ];
@@ -120,7 +120,12 @@
       let restStr = rest.toString().padStart(4, "0");
 
       if (man > 0) {
-        return `${man}万${restStr}ミリコイン`;
+        if (rest === 0) {
+          return `${man}万ミリコイン`;
+        } else {
+          let restStr = rest.toString().padStart(4, "0");
+          return `${man}万${restStr}ミリコイン`;
+        }
       } else {
         return `${rest}ミリコイン`;
       }
