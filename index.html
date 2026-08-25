@@ -118,17 +118,26 @@
       let man = Math.floor(value / 10000);
       let rest = value % 10000;
       let restStr = rest.toString().padStart(4, "0");
+
       if (man > 0) {
-        let restStr = rest.toString().padStart(4, "0").replace(/0+$/, "");
-        if (restStr === "") {
-          return `${man}万ミリコイン`;
-        } else {
-          return `${man}万${restStr}ミリコイン`;
-        }
+        return `${man}万${restStr}ミリコイン`;
       } else {
         return `${rest}ミリコイン`;
       }
     }
+
+    function formatPayout(value) {
+      let man = Math.floor(value / 10000);
+      let rest = value % 10000;
+      let restStr = rest.toString().padStart(4, "0").replace(/0+$/, "");
+
+      if (man > 0) {
+        return restStr === "" ? `${man}万ミリコイン` : `${man}万${restStr}ミリコイン`;
+      } else {
+        return `${rest}ミリコイン`;
+      }
+    }
+
 
     let balance = 20000;
     const bet = 3000;
@@ -204,7 +213,7 @@
 
       if (payout > 0) {
         balance += payout;
-        document.getElementById("result").textContent = `ドパドパ！！！ +${formatBalance(payout)}`;
+        document.getElementById("result").textContent = `ドパドパ！！！ +${formatPayout(payout)}`;
         document.getElementById("winSound").play();
       } else {
         document.getElementById("result").textContent = "もう一回～";
