@@ -208,14 +208,22 @@
 
     function checkWin() {
       let payout = 0;
+      let payout_1 = 0;
+      let payout_2 = 0;
+      let payout_3 = 0;
       if (results[0][0] === results[1][0] && results[1][0] === results[2][0]) {
-        payout = symbols.find(s=>s.img===results[0][0]).payout;
-      } else if (results[0][1] === results[1][1] && results[1][1] === results[2][1]) {
-        payout = symbols.find(s=>s.img===results[0][1]).payout;
-      } else if (results[0][2] === results[1][2] && results[1][2] === results[2][2]) {
-        payout = symbols.find(s=>s.img===results[0][2]).payout;
+        payout_1 = symbols.find(s=>s.img===results[0][0]).payout;
+      }
+      
+      if (results[0][1] === results[1][1] && results[1][1] === results[2][1]) {
+        payout_2 = symbols.find(s=>s.img===results[0][1]).payout;
+      }
+      if (results[0][2] === results[1][2] && results[1][2] === results[2][2]) {
+        payout_3 = symbols.find(s=>s.img===results[0][2]).payout;
       }
 
+      payout = payout_1 + payout_2 + payout_3;
+      
       if (payout > 0) {
         balance += payout;
         document.getElementById("result").textContent = `ドパドパ！！！ +${formatPayout(payout)}`;
