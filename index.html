@@ -44,16 +44,14 @@
       margin: 0 auto;
       position: relative;
     }
-    #muteButtonContainer {
-      position: absolute;
-      top: 442px;
-      right: 570px;
+    #muteButton {
+      margin-left: 2px;
+      font-size: 18px;
+      background: none;
+      border: none;
+      cursor: pointer;
     }
 
-    #muteButton {
-      padding: 4px 8px;
-      font-size: 12px;
-    }
 
 
     /* #gifArea {
@@ -97,7 +95,9 @@
   <div class="button-row">
     <button onclick="resetGame()">Reset</button>
   </div>
-
+  <div id="muteButtonContainer">
+    <button id="muteButton" onclick="toggleMute()">🔊</button>
+  </div>
   <div id="result"></div>
 
   <audio id="winSound" src="win.mp3"></audio>
@@ -105,9 +105,6 @@
   
   <video id="bingoVideo" src="bingo.mp4" controls style="display:none"></video>
 
-  <div id="muteButtonContainer">
-    <button id="muteButton" onclick="toggleMute()">🔊</button>
-  </div>
 
   <!-- <div id="gifArea">
     <a href="https://www.youtube.com/watch?v=gSX94oEjGdk" target="_blank">
