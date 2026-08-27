@@ -37,6 +37,14 @@
     }
     #result { margin-top: 20px; font-weight: bold; }
     .button-row { margin: 10px; }
+    #bingoVideo {
+      width: 720px;
+      height: auto;
+      display: none;
+      margin: 0 auto;
+      position: relative;
+    }
+
     /* #gifArea {
       position: absolute;
       top: 80px;
@@ -83,6 +91,9 @@
 
   <audio id="winSound" src="win.mp3"></audio>
   <audio id="spinSound" src="spin.mp3"></audio>
+  
+  <video id="bingoVideo" src="bingo.mp4" controls style="display:none"></video>
+
 
   <!-- <div id="gifArea">
     <a href="https://www.youtube.com/watch?v=gSX94oEjGdk" target="_blank">
@@ -103,7 +114,7 @@
       { img: "nono.png", payout: 50000, weight: 26 },
       { img: "nuhu.png", payout: 100000, weight: 13 },
       { img: "raco.png", payout: 200000, weight: 13 },
-      { img: "milpr.png", payout: 1000000, weight: 2 }
+      { img: "milpr.png", payout: 1000000, weight: 6 }
     ];
 
     function getRandomSymbol() {
@@ -212,27 +223,44 @@
       let payout_1 = 0;
       let payout_2 = 0;
       let payout_3 = 0;
+      let winSymbols = [];
+
       if (results[0][0] === results[1][0] && results[1][0] === results[2][0]) {
-        payout_1 = symbols.find(s=>s.img===results[0][0]).payout;
+        let symbol = symbols.find(s=>s.img===results[0][0]);
+        payout_1 = symbol.payout;
+        winSymbols.push(symbol.img);
+        
       }
       if (results[0][1] === results[1][1] && results[1][1] === results[2][1]) {
-        payout_2 = symbols.find(s=>s.img===results[0][1]).payout;
+        let symbol = symbols.find(s=>s.img===results[0][1]);
+        payout_2 = symbol.payout;
+        winSymbols.push(symbol.img);
       }
       if (results[0][2] === results[1][2] && results[1][2] === results[2][2]) {
-        payout_3 = symbols.find(s=>s.img===results[0][2]).payout;
+        let symbol = symbols.find(s=>s.img===results[0][2]);
+        payout_3 = symbol.payout;
+        winSymbols.push(symbol.img);
       }
 
       payout = payout_1 + payout_2 + payout_3;
       
       if (payout > 0) {
         balance += payout;
-        document.getElementById("result").textContent = `ドパドパ！！！ +${formatPayout(payout)}`;
-        document.getElementById("winSound").play();
+        if (winSymbols.includes("milpr.png")) {
+          document.getElementById("result").textContent = `ドパドパ！！！ +${formatPayout(payout)}`;
+          let bingoVideo = document.getElementById("bingoVideo");
+          bingoVideo.style.display = "block";
+          bingoVideo.play();
+        } else {
+          document.getElementById("result").textContent = `ドパドパ！！！ +${formatPayout(payout)}`;
+          document.getElementById("winSound").play();
+        }
       } else {
         document.getElementById("result").textContent = "もう一回～";
       }
-      document.getElementById("balance").textContent = formatBalance(balance);
-    }
+
+  document.getElementById("balance").textContent = formatBalance(balance);
+}
 
 
     function resetGame() {
