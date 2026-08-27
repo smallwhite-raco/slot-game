@@ -44,6 +44,17 @@
       margin: 0 auto;
       position: relative;
     }
+    #muteButtonContainer {
+      position: absolute;
+      top: 442px;
+      right: 570px;
+    }
+
+    #muteButton {
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+
 
     /* #gifArea {
       position: absolute;
@@ -94,6 +105,9 @@
   
   <video id="bingoVideo" src="bingo.mp4" controls style="display:none"></video>
 
+  <div id="muteButtonContainer">
+    <button id="muteButton" onclick="toggleMute()">🔊</button>
+  </div>
 
   <!-- <div id="gifArea">
     <a href="https://www.youtube.com/watch?v=gSX94oEjGdk" target="_blank">
@@ -269,6 +283,17 @@
     }
 
     document.getElementById("balance").textContent = formatBalance(balance);
+
+    let isMuted = false;
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.querySelectorAll("audio").forEach(a => a.muted = isMuted);
+      document.getElementById("bingoVideo").muted = isMuted;
+
+      document.getElementById("muteButton").textContent = isMuted ? "🔇" : "🔊";
+    }
+
   </script>
 </body>
 </html>
